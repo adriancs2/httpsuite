@@ -1,6 +1,6 @@
 # httpsuite
 
-One black-box HTTP/1.1 test suite for several servers: [cshttp](https://github.com/adriancs2/cshttp), [nodehttp](https://github.com/adriancs2/nodehttp), [rusthttp](https://github.com/adriancs2/rusthttp) and [zighttp](https://github.com/adriancs2/zighttp) and [pythonhttp](https://github.com/adriancs2/pythonhttp).
+One black-box HTTP/1.1 test suite for several servers: [cshttp](https://github.com/adriancs2/cshttp), [nodehttp](https://github.com/adriancs2/nodehttp), [rusthttp](https://github.com/adriancs2/rusthttp), [zighttp](https://github.com/adriancs2/zighttp) and [pythonhttp](https://github.com/adriancs2/pythonhttp).
 
 It talks to each server only over the network, so the same rules apply to all of them, whatever language they are written in. It grew out of cshttp's own tests.
 
