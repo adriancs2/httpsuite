@@ -7,3 +7,4 @@ zig-out/
 zig-pkg/
 *.user
 results*.json
+development-notes.md
