@@ -68,6 +68,10 @@ src/HttpSuite/        the suite: raw client, runner, benchmark, and Rules/
 
 What a network client cannot see (class behaviour, memory use, API details) belongs in each project's own tests.
 
+## Latest Benchmark Report
+
+- [benchmark-report-2026-12-25.md](Reports/benchmark-report-2026-12-25.md)
+
 ## License
 
 The Unlicense (public domain).
