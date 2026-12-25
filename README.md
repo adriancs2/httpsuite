@@ -6,7 +6,7 @@ It talks to each server only over the network, so the same rules apply to all of
 
 ## Setup
 
-Put the repositories next to each other (`cshttp/github`, `nodehttp`, `rusthttp`, `zighttp`, `httpsuite`, `pythonhttp`). You need the .NET 10 SDK, and Node.js, Rust or Zig for the servers you want to test.
+Put the repositories next to each other (`cshttp/github`, `nodehttp`, `rusthttp`, `zighttp`, `httpsuite`, `pythonhttp`). You need the .NET 10 SDK, and Node.js, Rust, Zig or Python 3.11+ for the servers you want to test.
 
 ```sh
 dotnet build src/HttpSuite -c Release
@@ -17,16 +17,18 @@ The program is then `src/HttpSuite/bin/Release/net10.0/httpsuite`. Run it from t
 ## Use
 
 ```sh
-httpsuite build                                   # build the four test apps
+httpsuite build                                   # build the test apps
 httpsuite test                                    # all rules, all servers, one table
 httpsuite test nodehttp --only smuggling          # one server, some rules
 httpsuite test --level security --json results.json
 httpsuite debug nodehttp headers/host             # every byte sent and received
 httpsuite send rusthttp "GET /hello HTTP/1.1\r\nHost: h\r\n\r\n"
 httpsuite list
+httpsuite bench                                   # speed, memory and threads, one server at a time
+httpsuite bench rusthttp zighttp --json bench.json
 ```
 
-Run `build` again after changing a server; `test` uses the test apps as they were last built.
+Run `build` again after changing a server; `test` and `bench` use the test apps as they were last built.
 
 ## Levels
 
@@ -49,13 +51,19 @@ A difference that is understood and accepted can be listed with its reason under
 - **private, traversal**: private files stay private. Ways to write `..` (plain, encoded, double-encoded, overlong UTF-8, decorated) are combined with ways to write `/`, four depths, five private files and four entry folders, plus absolute paths, drive letters, device names and dot files
 - **slow, load, fuzz**: slow clients, many clients, randomly damaged requests
 
+## Benchmark
+
+`httpsuite bench` runs four loads against each server: small answers, static files, slow handlers, and active clients next to 1,500 idle connections. Memory and threads are read from the server's own process. All five servers take about a minute and a half. Close other programs first, and compare only results from the same machine.
+
+rusthttp and zighttp close a connection after a set number of requests. The benchmark counts those closes under `Errors`; they are expected.
+
 ## Structure
 
 ```text
 servers.json          the servers: how to build and start each test app
 CONTRACT.md           the pages and files every test app offers
 servers/<name>/       one test app per server, in its own language
-src/HttpSuite/        the suite: raw client, runner, and Rules/
+src/HttpSuite/        the suite: raw client, runner, benchmark, and Rules/
 ```
 
 What a network client cannot see (class behaviour, memory use, API details) belongs in each project's own tests.

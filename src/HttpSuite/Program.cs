@@ -39,6 +39,7 @@ sealed class App
                 case "list": return List(options);
                 case "build": return Build(words);
                 case "test": return Test(words, options);
+                case "bench": return Benchmark.Run(words, options);
                 case "debug": return Debug(words);
                 case "send": return Send(words);
                 default: Help(); return command is "help" or "--help" or "-h" ? 0 : 2;
@@ -59,6 +60,8 @@ sealed class App
               --only <text>      only rules whose id contains the text
               --level <level>    only must, security, should or choice
               --json <file>      also write the results as JSON
+          httpsuite bench [server ...] [options]       benchmark servers one by one (default: all)
+              --json <file>      also write the benchmark results as JSON
           httpsuite debug <server> <rule>              run one rule and show every byte sent and received
           httpsuite send  <server> "<raw request>"     send your own bytes: \r \n \t \0 \xNN
           httpsuite list  [--only <text>]              show the rules

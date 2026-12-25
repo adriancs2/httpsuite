@@ -25,5 +25,10 @@
     "dir": "servers/zighttp",
     "build": ["zig", "build", "-Doptimize=ReleaseSafe"],
     "run": ["./zig-out/bin/zighttp-target", "{port}", "{root}"]
+  },
+  {
+    "name": "pythonhttp",
+    "dir": "servers/pythonhttp",
+    "run": ["python", "server.py", "{port}", "{root}"]
   }
 ]

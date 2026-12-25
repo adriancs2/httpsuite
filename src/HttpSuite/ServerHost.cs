@@ -66,6 +66,25 @@ sealed class ServerHost : IDisposable
     public bool ExitsWithin(int ms) => _process == null || _process.WaitForExit(ms);
     public string Output { get { lock (_output) return _output.ToString(); } }
 
+    /// <summary>Reads Working Set (MB), Private Memory (MB), and OS thread count from the separate server process.</summary>
+    public (double WorkingSetMb, double PrivateMb, int Threads) SampleProcessMetrics()
+    {
+        if (_process == null || _process.HasExited) return (0, 0, 0);
+        try
+        {
+            _process.Refresh();
+            return (
+                _process.WorkingSet64 / (1024.0 * 1024.0),
+                _process.PrivateMemorySize64 / (1024.0 * 1024.0),
+                _process.Threads.Count
+            );
+        }
+        catch
+        {
+            return (0, 0, 0);
+        }
+    }
+
     public void Start()
     {
         int port = FreePort();
@@ -139,6 +158,7 @@ sealed class ServerHost : IDisposable
             if (OperatingSystem.IsWindows() && File.Exists(exe + ".exe")) exe += ".exe";
             if (!File.Exists(exe)) throw new InvalidOperationException($"{exe} does not exist. Run 'httpsuite build' first.");
         }
+        else exe = SkipStoreShortcut(exe);
         var psi = new ProcessStartInfo(exe)
         {
             WorkingDirectory = dir,
@@ -151,6 +171,22 @@ sealed class ServerHost : IDisposable
         // Hosting variables would change the port the server listens on.
         foreach (string v in new[] { "PORT", "ASPNETCORE_PORT", "HTTP_PLATFORM_PORT", "ASPNETCORE_URLS" }) psi.Environment.Remove(v);
         return psi;
+    }
+
+    /// <summary>
+    /// On Windows "python" may first find the Microsoft Store shortcut in WindowsApps, which starts nothing.
+    /// Any other match on the PATH is preferred.
+    /// </summary>
+    static string SkipStoreShortcut(string name)
+    {
+        if (!OperatingSystem.IsWindows()) return name;
+        foreach (string dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (dir.TrimEnd('\\', '/').EndsWith("WindowsApps", StringComparison.OrdinalIgnoreCase)) continue;
+            string file = Path.Combine(dir, name + ".exe");
+            if (File.Exists(file)) return file;
+        }
+        return name;
     }
 
     static int FreePort()
