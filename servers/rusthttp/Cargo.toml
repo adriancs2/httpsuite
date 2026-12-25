@@ -1,0 +1,10 @@
+[package]
+name = "rusthttp-target"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+rusthttp = { path = "../../../rusthttp" }
+
+[workspace]

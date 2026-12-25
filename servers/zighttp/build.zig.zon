@@ -1,0 +1,10 @@
+.{
+    .name = .zighttp_target,
+    .version = "0.0.0",
+    .fingerprint = 0xad503ffd347faf1,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .zighttp = .{ .path = "../../../zighttp" },
+    },
+    .paths = .{ "build.zig", "build.zig.zon", "src" },
+}

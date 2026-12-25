@@ -1,0 +1,9 @@
+bin/
+obj/
+target/
+.vs/
+.zig-cache/
+zig-out/
+zig-pkg/
+*.user
+results*.json

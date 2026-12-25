@@ -1,0 +1,29 @@
+[
+  {
+    "name": "cshttp",
+    "dir": "servers/cshttp",
+    "build": ["dotnet", "build", "-c", "Release", "-v", "q", "--nologo"],
+    "run": ["./bin/Release/net10.0/cshttp-target", "{port}", "{root}"]
+  },
+  {
+    "name": "nodehttp",
+    "dir": "servers/nodehttp",
+    "run": ["node", "server.js", "{port}", "{root}"],
+    "known": {
+      "request-line/whitespace: two spaces": "llhttp drops the extra space before nodehttp sees the request; RFC 9112 3 allows it",
+      "request-line/version: HTTP/1.2": "llhttp refuses versions other than 0.9, 1.0, 1.1 and 2.0; no real client sends 1.2"
+    }
+  },
+  {
+    "name": "rusthttp",
+    "dir": "servers/rusthttp",
+    "build": ["cargo", "build", "--release"],
+    "run": ["./target/release/rusthttp-target", "{port}", "{root}"]
+  },
+  {
+    "name": "zighttp",
+    "dir": "servers/zighttp",
+    "build": ["zig", "build", "-Doptimize=ReleaseSafe"],
+    "run": ["./zig-out/bin/zighttp-target", "{port}", "{root}"]
+  }
+]
